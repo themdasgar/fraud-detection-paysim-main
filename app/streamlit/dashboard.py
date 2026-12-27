@@ -257,6 +257,47 @@ def main():
     st.markdown("---")
     
     
+    # ---------- ML Model Performance ----------
+
+    st.markdown("---")
+    st.header("🤖 Machine Learning Model Performance")
+
+    X_test = test_df[feature_cols]
+    y_test = test_df["isFraud"].astype(int)
+
+    y_pred = model.predict(X_test)
+    y_proba = model.predict_proba(X_test)[:, 1]
+
+    accuracy = accuracy_score(y_test, y_pred)
+    precision = precision_score(y_test, y_pred, zero_division=0)
+    recall = recall_score(y_test, y_pred, zero_division=0)
+    f1 = f1_score(y_test, y_pred, zero_division=0)
+    roc_auc = roc_auc_score(y_test, y_proba)
+
+    m1, m2, m3, m4, m5 = st.columns(5)
+
+    m1.metric("Accuracy", f"{accuracy * 100:.2f}%")
+    m2.metric("Precision", f"{precision * 100:.2f}%")
+    m3.metric("Recall", f"{recall * 100:.2f}%")
+    m4.metric("F1-Score", f"{f1 * 100:.2f}%")
+    m5.metric("ROC-AUC", f"{roc_auc:.4f}")
+
+    st.subheader("📊 Confusion Matrix")
+
+    cm = confusion_matrix(y_test, y_pred)
+
+    cm_df = pd.DataFrame(
+        cm,
+        index=["Actual Safe", "Actual Fraud"],
+        columns=["Predicted Safe", "Predicted Fraud"]
+    )
+
+    st.dataframe(cm_df, use_container_width=True)
+
+    st.caption(
+        "Metrics are calculated using the existing trained "
+        "XGBoost model on the time-based test dataset."
+    )
 
     # ---------- Transaction Explorer ----------
     st.header("🔍 Transaction Explorer (Local SHAP Explanation)")
