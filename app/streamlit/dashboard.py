@@ -7,7 +7,7 @@ Run from project root (with venv active):
 """
 
 from pathlib import Path
-import sys
+
 
 # ========= Make sure project root is on sys.path =========
 # This lets us do `from src.config import ...` when running via Streamlit.
