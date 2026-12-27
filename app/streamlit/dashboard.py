@@ -72,7 +72,7 @@ def time_based_test_split(df: pd.DataFrame, test_hours: int = 24 * 7):
     train_df = df[df["step"] <= threshold].copy()
     test_df = df[df["step"] > threshold].copy()
 
-   
+    return train_df, test_df
 
 
 # ================== Streamlit UI ==================
