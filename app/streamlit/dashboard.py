@@ -355,6 +355,7 @@ def main():
         "Analysis based on actual PaySim transaction records."
     )
 
+
     # ---------- Transaction Explorer ----------
     st.header("🔍 Transaction Explorer (Local SHAP Explanation)")
 
