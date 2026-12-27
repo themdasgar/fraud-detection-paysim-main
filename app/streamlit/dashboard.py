@@ -248,8 +248,6 @@ def main():
 
     st.markdown("---")
 
-    st.markdown("---")
-
     # ---------- Transaction Explorer ----------
     st.header("🔍 Transaction Explorer (Local SHAP Explanation)")
 
