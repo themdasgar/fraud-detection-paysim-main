@@ -299,6 +299,7 @@ def main():
         "XGBoost model on the time-based test dataset."
     )
 
+
     # ---------- Transaction Explorer ----------
     st.header("🔍 Transaction Explorer (Local SHAP Explanation)")
 
