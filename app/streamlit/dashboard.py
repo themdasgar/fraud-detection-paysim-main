@@ -300,6 +300,61 @@ def main():
     )
 
 
+    # ---------- Fraud Analytics (EDA) ----------
+
+    st.markdown("---")
+    st.header("📈 Fraud Analytics & Exploratory Data Analysis")
+
+    type_cols = [
+        col for col in features_df.columns
+        if col.startswith("type_")
+    ]
+
+    fraud_data = features_df[
+        features_df["isFraud"] == 1
+    ]
+
+    total_by_type = features_df[type_cols].sum()
+    fraud_by_type = fraud_data[type_cols].sum()
+
+    fraud_rate_by_type = (
+        fraud_by_type / total_by_type.replace(0, np.nan)
+    ) * 100
+
+    eda_left, eda_right = st.columns(2)
+
+    with eda_left:
+        st.subheader("Fraud Transactions by Type")
+
+        fraud_chart = fraud_by_type.sort_values(
+            ascending=False
+        )
+
+        fraud_chart.index = [
+            name.replace("type_", "")
+            for name in fraud_chart.index
+        ]
+
+        st.bar_chart(fraud_chart)
+
+    with eda_right:
+        st.subheader("Fraud Rate by Transaction Type")
+
+        rate_chart = fraud_rate_by_type.sort_values(
+            ascending=False
+        )
+
+        rate_chart.index = [
+            name.replace("type_", "")
+            for name in rate_chart.index
+        ]
+
+        st.bar_chart(rate_chart)
+
+    st.caption(
+        "Analysis based on actual PaySim transaction records."
+    )
+
     # ---------- Transaction Explorer ----------
     st.header("🔍 Transaction Explorer (Local SHAP Explanation)")
 
