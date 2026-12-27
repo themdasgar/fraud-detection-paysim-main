@@ -45,7 +45,7 @@ def load_shap_global() -> pd.DataFrame:
     return pd.read_csv(SHAP_GLOBAL_PATH)
 
 
-@st.cache_data
+
 def load_features() -> pd.DataFrame:
     """Load full feature dataset."""
     return pd.read_parquet(FEATURES_PATH)
