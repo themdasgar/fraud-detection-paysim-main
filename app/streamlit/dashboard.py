@@ -202,6 +202,7 @@ def main():
         f"with **{num_fraud_test}** frauds."
     )
 
+
     st.markdown("---")
 
     # ---------- Transaction Explorer ----------
