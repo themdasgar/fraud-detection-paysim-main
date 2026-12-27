@@ -69,9 +69,7 @@ def time_based_test_split(df: pd.DataFrame, test_hours: int = 24 * 7):
 
 # ================== Streamlit UI ==================
 
-def main():
-    st.set_page_config(page_title="PaySim Fraud Model Dashboard", layout="wide")
-    st.title("PaySim Fraud Detection – Explainability Dashboard")
+
 
     st.markdown(
         """
