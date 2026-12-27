@@ -356,6 +356,45 @@ def main():
     )
 
 
+    # ---------- Download Transaction Reports ----------
+
+    st.markdown("---")
+    st.header("📥 Download Transaction Reports")
+
+    export_df = test_df.copy()
+
+    export_df["Actual_Result"] = np.where(
+        y_test.to_numpy() == 1, "Fraud", "Safe"
+    )
+
+    export_df["Predicted_Result"] = np.where(
+        y_pred == 1, "Fraud", "Safe"
+    )
+
+    export_df["Fraud_Probability"] = y_proba
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.download_button(
+            label="📥 Download All Transactions",
+            data=export_df.to_csv(index=False).encode("utf-8"),
+            file_name="finsentry_transaction_report.csv",
+            mime="text/csv"
+        )
+
+    with col2:
+        fraud_export = export_df[
+            export_df["Predicted_Result"] == "Fraud"
+        ]
+
+        st.download_button(
+            label="🚨 Download Predicted Fraud Cases",
+            data=fraud_export.to_csv(index=False).encode("utf-8"),
+            file_name="finsentry_fraud_report.csv",
+            mime="text/csv"
+        )
+
     # ---------- Transaction Explorer ----------
     st.header("🔍 Transaction Explorer (Local SHAP Explanation)")
 
