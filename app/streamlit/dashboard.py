@@ -69,7 +69,90 @@ def time_based_test_split(df: pd.DataFrame, test_hours: int = 24 * 7):
 
 # ================== Streamlit UI ==================
 
+def main():
+    st.set_page_config(
+        page_title="FinSentry AI | Financial Fraud Intelligence",
+        page_icon="🛡️",
+        layout="wide"
+    )
 
+    # ================== FinSentry AI Theme Selector ==================
+
+    st.sidebar.title("🛡️ FinSentry AI")
+    st.sidebar.caption("Financial Fraud Intelligence")
+
+    theme = st.sidebar.selectbox(
+        "🎨 Choose Dashboard Theme",
+        ["White", "Black", "Gray", "Light Pink"],
+        index=0
+    )
+
+    themes = {
+        "White": {
+            "bg": "#FFFFFF",
+            "card": "#F8FAFC",
+            "text": "#1E293B",
+            "border": "#E2E8F0"
+        },
+        "Black": {
+            "bg": "#121212",
+            "card": "#1E1E1E",
+            "text": "#FFFFFF",
+            "border": "#444444"
+        },
+        "Gray": {
+            "bg": "#E5E7EB",
+            "card": "#F3F4F6",
+            "text": "#1F2937",
+            "border": "#CBD5E1"
+        },
+        "Light Pink": {
+            "bg": "#FFF1F5",
+            "card": "#FCE7F3",
+            "text": "#831843",
+            "border": "#F9A8D4"
+        }
+    }
+
+    selected_theme = themes[theme]
+
+    st.markdown(
+        f"""
+        <style>
+        .stApp {{
+            background-color: {selected_theme["bg"]};
+            color: {selected_theme["text"]};
+        }}
+
+        [data-testid="stSidebar"] {{
+            background-color: {selected_theme["card"]};
+        }}
+
+        [data-testid="stHeader"] {{
+            background-color: transparent;
+        }}
+
+        .stApp p,
+        .stApp label,
+        .stApp h1,
+        .stApp h2,
+        .stApp h3 {{
+            color: {selected_theme["text"]};
+        }}
+
+        div[data-testid="stMetric"] {{
+            background-color: {selected_theme["card"]};
+            border: 1px solid {selected_theme["border"]};
+            padding: 15px;
+            border-radius: 12px;
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
+
+    st.title("🛡️ FinSentry AI")
+    st.subheader("Financial Fraud Intelligence Dashboard")
 
     st.markdown(
         """
