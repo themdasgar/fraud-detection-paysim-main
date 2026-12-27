@@ -39,7 +39,7 @@ MODEL_PATH = MODEL_DIR / "xgboost_gpu_model.json"
 
 # ================== Data & Model Loaders ==================
 
-@st.cache_data
+
 def load_shap_global() -> pd.DataFrame:
     """Load global SHAP feature importance (saved from shap_xgboost.py)."""
     return pd.read_csv(SHAP_GLOBAL_PATH)
