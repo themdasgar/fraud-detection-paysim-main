@@ -203,6 +203,51 @@ def main():
     )
 
 
+    # ---------- FinSentry AI KPI Dashboard ----------
+
+    total_transactions = len(features_df)
+    fraud_cases = int(features_df["isFraud"].sum())
+    safe_transactions = total_transactions - fraud_cases
+    fraud_percentage = (
+        (fraud_cases / total_transactions) * 100
+        if total_transactions > 0 else 0
+    )
+
+    st.markdown("---")
+    st.header("📊 Financial Fraud Overview")
+
+    kpi1, kpi2, kpi3, kpi4 = st.columns(4)
+
+    with kpi1:
+        st.metric(
+            "Total Transactions",
+            f"{total_transactions:,}"
+        )
+
+    with kpi2:
+        st.metric(
+            "Fraud Cases",
+            f"{fraud_cases:,}"
+        )
+
+    with kpi3:
+        st.metric(
+            "Safe Transactions",
+            f"{safe_transactions:,}"
+        )
+
+    with kpi4:
+        st.metric(
+            "Fraud Rate (Dataset)",
+            f"{fraud_percentage:.2f}%"
+        )
+
+    st.caption(
+        "KPIs are calculated from the complete PaySim dataset."
+    )
+
+    st.markdown("---")
+
     st.markdown("---")
 
     # ---------- Transaction Explorer ----------
