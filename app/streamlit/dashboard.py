@@ -469,7 +469,7 @@ def main():
     st.write(f"**Source:** {source_info}")
     st.write(f"**Row position in test set:** {row_pos}")
     st.write(f"**True label (`isFraud`):** `{true_label}`")
-    st.write(f"**Predicted label (threshold 0.5):** `{pred_label}`")
+    st.write(f"**Predicted label (threshold {threshold:.2f}):** `{pred_label}`")
     st.write(f"**Predicted fraud probability:** `{proba:.6f}`")
 
     with st.expander("Show raw feature values for this transaction"):
