@@ -510,7 +510,9 @@ def main():
         unsafe_allow_html=True
     )  
     
+    
     # Display final fraud detection decision
+
     if pred_label == 1:
         st.error(
             f"🚨 FRAUD ALERT: Suspicious transaction detected! "
@@ -521,31 +523,45 @@ def main():
             f"✅ TRANSACTION SAFE: No fraud detected. "
             f"Fraud probability: {proba:.2%}"
         )
-            # AI-powered action recommendation
-        st.subheader("🤖 AI Recommended Action")
 
-        if risk_level == "Low":
-            action = "APPROVE TRANSACTION"
-            reason = "Very low fraud probability. Transaction appears safe."
-            st.success(f"✅ {action}")
+    # AI-powered action recommendation
+    st.subheader("🤖 AI Recommended Action")
 
-        elif risk_level == "Medium":
-            action = "MONITOR TRANSACTION"
-            reason = "Suspicious signals detected. Keep monitoring."
-            st.warning(f"👀 {action}")
+    if risk_level == "Low":
+        action = "LOW RISK - ROUTINE PROCESSING"
+        reason = "Very low model-estimated fraud probability."
 
-        elif risk_level == "High":
-            action = "MANUAL REVIEW REQUIRED"
-            reason = "Elevated fraud probability. Analyst verification recommended."
-            st.warning(f"⚠️ {action}")
+        st.success(f"✅ {action}")
 
-        else:
-            action = "HOLD FOR INVESTIGATION"
-            reason = "Critical fraud probability. Investigation recommended."
-            st.error(f"🚨 {action}")
+    elif risk_level == "Medium":
+        action = "MONITOR TRANSACTION"
+        reason = "Transaction has some risk signals and should be monitored."
 
-        st.write(f"**AI Reason:** {reason}")
-        st.caption("Recommendation generated using the trained XGBoost model.")
+        st.warning(f"👀 {action}")
+
+    elif risk_level == "High":
+        action = "MANUAL REVIEW REQUIRED"
+        reason = "Elevated fraud probability requires analyst verification."
+
+        st.warning(f"⚠️ {action}")
+
+    else:
+        action = "HOLD FOR INVESTIGATION"
+        reason = "Critical model-estimated risk. Immediate investigation is recommended."
+
+        st.error(f"🚨 {action}")
+
+    st.write(f"**AI Reason:** {reason}")
+
+    st.caption(
+        "Model-generated decision support. Final transaction "
+        "decisions should be made using verified business rules."
+    )
+
+    with st.expander("Show raw feature values for this transaction"):
+        st.dataframe(X_row.T, use_container_width=True)
+
+    
     with st.expander("Show raw feature values for this transaction"):
         st.dataframe(X_row.T, use_container_width=True)
 
