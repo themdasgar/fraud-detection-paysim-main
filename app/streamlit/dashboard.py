@@ -508,8 +508,19 @@ def main():
         </div>
         """,
         unsafe_allow_html=True
-    )
-
+    )  
+    
+    # Display final fraud detection decision
+    if pred_label == 1:
+        st.error(
+            f"🚨 FRAUD ALERT: Suspicious transaction detected! "
+            f"Fraud probability: {proba:.2%}"
+        )
+    else:
+        st.success(
+            f"✅ TRANSACTION SAFE: No fraud detected. "
+            f"Fraud probability: {proba:.2%}"
+        )
 
     with st.expander("Show raw feature values for this transaction"):
         st.dataframe(X_row.T, use_container_width=True)
