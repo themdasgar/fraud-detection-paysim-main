@@ -471,6 +471,7 @@ def main():
     elif proba < 0.60:
         risk_level = "Medium"
     elif proba < 0.80:
+        st.write(f"**Transaction Risk Level:** `{risk_level}`")
         risk_level = "High"
     else:
         risk_level = "Critical"
