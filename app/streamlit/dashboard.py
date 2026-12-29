@@ -266,6 +266,25 @@ def main():
     y_test = test_df["isFraud"].astype(int)
 
 
+    y_proba = model.predict_proba(X_test)[:, 1]
+
+    st.subheader("🎯 Fraud Detection Threshold Tuning")
+
+    threshold = st.slider(
+        "Select Fraud Detection Threshold",
+        min_value=0.05,
+        max_value=0.95,
+        value=0.50,
+        step=0.05,
+        key="fraud_threshold"
+    )
+
+    y_pred = (y_proba >= threshold).astype(int)
+
+    st.caption(
+        f"Current prediction threshold: {threshold:.2f}"
+    )
+
 
     accuracy = accuracy_score(y_test, y_pred)
     precision = precision_score(y_test, y_pred, zero_division=0)
