@@ -265,8 +265,7 @@ def main():
     X_test = test_df[feature_cols]
     y_test = test_df["isFraud"].astype(int)
 
-    y_pred = model.predict(X_test)
-    y_proba = model.predict_proba(X_test)[:, 1]
+
 
     accuracy = accuracy_score(y_test, y_pred)
     precision = precision_score(y_test, y_pred, zero_division=0)
