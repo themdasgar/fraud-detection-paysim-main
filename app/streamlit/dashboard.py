@@ -510,7 +510,6 @@ def main():
         unsafe_allow_html=True
     )  
     
-    
     # Display final fraud detection decision
 
     if pred_label == 1:
