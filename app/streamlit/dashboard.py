@@ -1,17 +1,16 @@
+
 """
-Streamlit dashboard for PaySim fraud model.
+Streamlit dashboard for FinSentry AI - PaySim Fraud Detection.
 
 Run from project root (with venv active):
-
     streamlit run app/streamlit/dashboard.py
 """
 
 from pathlib import Path
 import sys
 
-# ========= Make sure project root is on sys.path =========
-# This lets us do `from src.config import ...` when running via Streamlit.
-ROOT_DIR = Path(__file__).resolve().parents[2]  # project root
+# Make sure project root is available for imports.
+ROOT_DIR = Path(__file__).resolve().parents[2]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
@@ -20,6 +19,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 import shap
+
 from sklearn.metrics import (
     accuracy_score,
     precision_score,
@@ -28,9 +28,10 @@ from sklearn.metrics import (
     roc_auc_score,
     confusion_matrix
 )
-from xgboost import XGBClassifier
 
+from xgboost import XGBClassifier
 from src.config import DATA_DIR, MODEL_DIR
+
 
 FEATURES_PATH = DATA_DIR / "processed" / "paysim_features.parquet"
 SHAP_GLOBAL_PATH = MODEL_DIR / "shap_global_importance.csv"
@@ -41,19 +42,19 @@ MODEL_PATH = MODEL_DIR / "xgboost_gpu_model.json"
 
 @st.cache_data
 def load_shap_global() -> pd.DataFrame:
-    """Load global SHAP feature importance (saved from shap_xgboost.py)."""
+    """Load global SHAP feature importance."""
     return pd.read_csv(SHAP_GLOBAL_PATH)
 
 
 @st.cache_data
 def load_features() -> pd.DataFrame:
-    """Load full feature dataset."""
+    """Load the processed PaySim feature dataset."""
     return pd.read_parquet(FEATURES_PATH)
 
 
 @st.cache_resource
 def load_model_and_explainer():
-    """Load trained XGBoost model + SHAP TreeExplainer."""
+    """Load the trained XGBoost model and SHAP explainer."""
     model = XGBClassifier()
     model.load_model(MODEL_PATH)
 
@@ -61,11 +62,11 @@ def load_model_and_explainer():
     return model, explainer
 
 
-def time_based_test_split(df: pd.DataFrame, test_hours: int = 24 * 7):
-    """
-    Split into train/test using time-based split on 'step'.
-    Last `test_hours` hours are used as test set.
-    """
+def time_based_test_split(
+    df: pd.DataFrame,
+    test_hours: int = 24 * 7
+):
+    """Use the last seven days of transaction data for testing."""
     max_step = df["step"].max()
     threshold = max_step - test_hours
 
@@ -75,16 +76,17 @@ def time_based_test_split(df: pd.DataFrame, test_hours: int = 24 * 7):
     return train_df, test_df
 
 
-# ================== Streamlit UI ==================
+# ================== Streamlit Dashboard ==================
 
 def main():
+
     st.set_page_config(
         page_title="FinSentry AI | Financial Fraud Intelligence",
         page_icon="🛡️",
         layout="wide"
     )
 
-    # ================== FinSentry AI Theme Selector ==================
+    # ================== Theme Selector ==================
 
     st.sidebar.title("🛡️ FinSentry AI")
     st.sidebar.caption("Financial Fraud Intelligence")
@@ -159,63 +161,89 @@ def main():
         unsafe_allow_html=True
     )
 
+    # ================== Dashboard Introduction ==================
+
     st.title("🛡️ FinSentry AI")
     st.subheader("Financial Fraud Intelligence Dashboard")
 
     st.markdown(
         """
-        This app visualizes an **XGBoost fraud detection model** trained on the PaySim dataset.
-        It uses **SHAP values** to explain which features drive predictions globally and per transaction,
-        and includes a **what-if simulator** to see how changes in inputs affect fraud risk.
+        This platform uses an **XGBoost fraud detection model**
+        trained on the PaySim dataset.
+
+        It combines machine learning predictions, SHAP explanations,
+        transaction analytics and investigation workflows to support
+        financial fraud analysis.
         """
     )
+
+    # ================== Load Data and Model ==================
 
     shap_df = load_shap_global()
     features_df = load_features()
     model, explainer = load_model_and_explainer()
 
-    # IMPORTANT: feature columns (order) for model input
-    feature_cols = [c for c in features_df.columns if c != "isFraud"]
+    feature_cols = [
+        col for col in features_df.columns
+        if col != "isFraud"
+    ]
 
-    # ---------- Global SHAP Importance ----------
+    # ================== Global SHAP Importance ==================
+
     st.header("🌍 Global Feature Importance (SHAP)")
+
     col_left, col_right = st.columns([2, 3])
 
     with col_left:
+
         top_n = st.slider(
             "Number of top features to display",
             min_value=3,
             max_value=len(shap_df),
             value=min(10, len(shap_df)),
-            key="global_top_n",
+            key="global_top_n"
         )
+
         top_features = shap_df.head(top_n)
-        st.write("Mean absolute SHAP value per feature (higher = more global influence):")
-        st.dataframe(top_features, use_container_width=True)
+
+        st.write(
+            "Mean absolute SHAP value per feature "
+            "(higher = more global influence):"
+        )
+
+        st.dataframe(
+            top_features,
+            use_container_width=True
+        )
 
     with col_right:
+
         st.bar_chart(
             data=top_features.set_index("feature")["mean_abs_shap"]
         )
 
-    # ---------- Dataset Info ----------
+    # ================== Dataset Information ==================
+
     st.subheader("🧾 Dataset Info")
+
     st.write(f"Total rows: **{len(features_df):,}**")
     st.write(f"Columns: `{list(features_df.columns)}`")
 
     train_df, test_df = time_based_test_split(features_df)
+
     num_fraud_test = int(test_df["isFraud"].sum())
+
     st.write(
         f"Test set (last 7 days): **{len(test_df):,}** rows "
-        f"with **{num_fraud_test}** frauds."
+        f"with **{num_fraud_test:,}** frauds."
     )
 
-
-    # ---------- FinSentry AI KPI Dashboard ----------
+    # ================== Financial Fraud Overview ==================
 
     total_transactions = len(features_df)
     fraud_cases = int(features_df["isFraud"].sum())
     safe_transactions = total_transactions - fraud_cases
+
     fraud_percentage = (
         (fraud_cases / total_transactions) * 100
         if total_transactions > 0 else 0
@@ -226,45 +254,22 @@ def main():
 
     kpi1, kpi2, kpi3, kpi4 = st.columns(4)
 
-    with kpi1:
-        st.metric(
-            "Total Transactions",
-            f"{total_transactions:,}"
-        )
-
-    with kpi2:
-        st.metric(
-            "Fraud Cases",
-            f"{fraud_cases:,}"
-        )
-
-    with kpi3:
-        st.metric(
-            "Safe Transactions",
-            f"{safe_transactions:,}"
-        )
-
-    with kpi4:
-        st.metric(
-            "Fraud Rate (Dataset)",
-            f"{fraud_percentage:.2f}%"
-        )
+    kpi1.metric("Total Transactions", f"{total_transactions:,}")
+    kpi2.metric("Fraud Cases", f"{fraud_cases:,}")
+    kpi3.metric("Safe Transactions", f"{safe_transactions:,}")
+    kpi4.metric("Fraud Rate (Dataset)", f"{fraud_percentage:.2f}%")
 
     st.caption(
         "KPIs are calculated from the complete PaySim dataset."
     )
 
-    st.markdown("---")
-    
-    
-    # ---------- ML Model Performance ----------
+    # ================== ML Model Performance ==================
 
     st.markdown("---")
     st.header("🤖 Machine Learning Model Performance")
 
     X_test = test_df[feature_cols]
     y_test = test_df["isFraud"].astype(int)
-
 
     y_proba = model.predict_proba(X_test)[:, 1]
 
@@ -285,11 +290,16 @@ def main():
         f"Current prediction threshold: {threshold:.2f}"
     )
 
-
     accuracy = accuracy_score(y_test, y_pred)
-    precision = precision_score(y_test, y_pred, zero_division=0)
-    recall = recall_score(y_test, y_pred, zero_division=0)
-    f1 = f1_score(y_test, y_pred, zero_division=0)
+    precision = precision_score(
+        y_test, y_pred, zero_division=0
+    )
+    recall = recall_score(
+        y_test, y_pred, zero_division=0
+    )
+    f1 = f1_score(
+        y_test, y_pred, zero_division=0
+    )
     roc_auc = roc_auc_score(y_test, y_proba)
 
     m1, m2, m3, m4, m5 = st.columns(5)
@@ -302,7 +312,7 @@ def main():
 
     st.subheader("📊 Confusion Matrix")
 
-    cm = confusion_matrix(y_test, y_pred)
+    cm = confusion_matrix(y_test, y_pred, labels=[0, 1])
 
     cm_df = pd.DataFrame(
         cm,
@@ -317,8 +327,7 @@ def main():
         "XGBoost model on the time-based test dataset."
     )
 
-
-    # ---------- Fraud Analytics (EDA) ----------
+    # ================== Fraud Analytics (EDA) ==================
 
     st.markdown("---")
     st.header("📈 Fraud Analytics & Exploratory Data Analysis")
@@ -342,6 +351,7 @@ def main():
     eda_left, eda_right = st.columns(2)
 
     with eda_left:
+
         st.subheader("Fraud Transactions by Type")
 
         fraud_chart = fraud_by_type.sort_values(
@@ -356,6 +366,7 @@ def main():
         st.bar_chart(fraud_chart)
 
     with eda_right:
+
         st.subheader("Fraud Rate by Transaction Type")
 
         rate_chart = fraud_rate_by_type.sort_values(
@@ -373,8 +384,7 @@ def main():
         "Analysis based on actual PaySim transaction records."
     )
 
-
-    # ---------- Download Transaction Reports ----------
+    # ================== Download Transaction Reports ==================
 
     st.markdown("---")
     st.header("📥 Download Transaction Reports")
@@ -382,11 +392,15 @@ def main():
     export_df = test_df.copy()
 
     export_df["Actual_Result"] = np.where(
-        y_test.to_numpy() == 1, "Fraud", "Safe"
+        y_test.to_numpy() == 1,
+        "Fraud",
+        "Safe"
     )
 
     export_df["Predicted_Result"] = np.where(
-        y_pred == 1, "Fraud", "Safe"
+        y_pred == 1,
+        "Fraud",
+        "Safe"
     )
 
     export_df["Fraud_Probability"] = y_proba
@@ -394,6 +408,7 @@ def main():
     col1, col2 = st.columns(2)
 
     with col1:
+
         st.download_button(
             label="📥 Download All Transactions",
             data=export_df.to_csv(index=False).encode("utf-8"),
@@ -402,6 +417,7 @@ def main():
         )
 
     with col2:
+
         fraud_export = export_df[
             export_df["Predicted_Result"] == "Fraud"
         ]
@@ -413,77 +429,403 @@ def main():
             mime="text/csv"
         )
 
-    # ---------- Transaction Explorer ----------
+    # ==========================================================
+    # NEW FEATURE 1: FRAUD ALERT MONITORING CENTER
+    # ==========================================================
+
+    st.markdown("---")
+    st.header("🚨 Fraud Alert Monitoring Center")
+
+    alert_df = test_df.copy()
+
+    alert_df["Fraud_Probability"] = y_proba * 100
+
+    alert_df["Predicted_Result"] = np.where(
+        y_pred == 1,
+        "Fraud Alert",
+        "Safe"
+    )
+
+    alert_df["Risk_Level"] = np.select(
+        [
+            alert_df["Fraud_Probability"] >= 80,
+            alert_df["Fraud_Probability"] >= 60,
+            alert_df["Fraud_Probability"] >= 30
+        ],
+        [
+            "Critical",
+            "High",
+            "Medium"
+        ],
+        default="Low"
+    )
+
+    alert_df["Priority"] = np.select(
+        [
+            alert_df["Risk_Level"] == "Critical",
+            alert_df["Risk_Level"] == "High",
+            alert_df["Risk_Level"] == "Medium"
+        ],
+        [
+            "P1 - Urgent",
+            "P2 - High",
+            "P3 - Monitor"
+        ],
+        default="P4 - Low"
+    )
+
+    alert_queue = alert_df[
+        alert_df["Predicted_Result"] == "Fraud Alert"
+    ].copy()
+
+    alert_queue = alert_queue.sort_values(
+        "Fraud_Probability",
+        ascending=False
+    )
+
+    # Alert summary metrics
+    c1, c2, c3 = st.columns(3)
+
+    c1.metric(
+        "Fraud Alerts",
+        f"{len(alert_queue):,}"
+    )
+
+    c2.metric(
+        "Critical Alerts",
+        int(
+            (alert_queue["Risk_Level"] == "Critical").sum()
+        )
+    )
+
+    c3.metric(
+        "High Risk Alerts",
+        int(
+            (alert_queue["Risk_Level"] == "High").sum()
+        )
+    )
+
+    st.caption(
+        "Alerts are generated from model predictions "
+        "using the currently selected threshold."
+    )
+
+    # ==========================================================
+    # NEW FEATURE 2: ANALYST INVESTIGATION QUEUE
+    # ==========================================================
+
+    st.subheader("🔎 Analyst Investigation Queue")
+
+    if not alert_queue.empty:
+
+        review_df = alert_queue.head(500).copy()
+
+        review_df.insert(
+            0,
+            "Transaction_ID",
+            ["TX-" + str(i) for i in review_df.index]
+        )
+
+        review_df["Review_Status"] = "Pending"
+        review_df["Analyst_Notes"] = ""
+
+        review_columns = [
+            "Transaction_ID",
+            "Fraud_Probability",
+            "Risk_Level",
+            "Priority",
+            "Review_Status",
+            "Analyst_Notes"
+        ]
+
+        # Rebuild the review list if the threshold changes.
+        current_threshold = float(threshold)
+
+        if (
+            "finsentry_review_threshold" not in st.session_state
+            or st.session_state["finsentry_review_threshold"]
+            != current_threshold
+        ):
+
+            st.session_state["finsentry_reviews"] = (
+                review_df[review_columns].copy()
+            )
+
+            st.session_state["finsentry_review_threshold"] = (
+                current_threshold
+            )
+
+        edited = st.data_editor(
+            st.session_state["finsentry_reviews"],
+            hide_index=True,
+            use_container_width=True,
+            disabled=[
+                "Transaction_ID",
+                "Fraud_Probability",
+                "Risk_Level",
+                "Priority"
+            ],
+            column_config={
+                "Fraud_Probability": st.column_config.NumberColumn(
+                    "Fraud Probability (%)",
+                    format="%.2f%%"
+                ),
+                "Review_Status": st.column_config.SelectboxColumn(
+                    "Review Status",
+                    options=[
+                        "Pending",
+                        "Under Review",
+                        "Escalated",
+                        "Resolved",
+                        "False Positive"
+                    ],
+                    required=True
+                ),
+                "Analyst_Notes": st.column_config.TextColumn(
+                    "Analyst Notes",
+                    help="Enter investigation observations."
+                )
+            },
+            key="finsentry_review_editor"
+        )
+
+        st.session_state["finsentry_reviews"] = edited
+
+        # Investigation status overview
+        st.markdown("### Investigation Status Overview")
+
+        status_counts = edited["Review_Status"].value_counts()
+
+        status_columns = st.columns(4)
+
+        status_names = [
+            "Pending",
+            "Under Review",
+            "Escalated",
+            "Resolved"
+        ]
+
+        for column, status_name in zip(
+            status_columns,
+            status_names
+        ):
+
+            column.metric(
+                status_name,
+                int(status_counts.get(status_name, 0))
+            )
+
+        # Download investigation report
+        st.download_button(
+            label="📥 Download Investigation Report",
+            data=edited.to_csv(index=False).encode("utf-8"),
+            file_name="finsentry_investigation_report.csv",
+            mime="text/csv"
+        )
+
+    else:
+
+        st.success(
+            "No transactions were flagged at the selected threshold."
+        )
+
+    # ==========================================================
+    # NEW FEATURE 3: BUSINESS IMPACT ANALYSIS
+    # ==========================================================
+
+    st.markdown("---")
+    st.header("💼 Fraud Detection Business Impact")
+
+    tn, fp, fn, tp = confusion_matrix(
+        y_test,
+        y_pred,
+        labels=[0, 1]
+    ).ravel()
+
+    impact1, impact2, impact3, impact4 = st.columns(4)
+
+    impact1.metric(
+        "Fraud Detected",
+        f"{tp:,}"
+    )
+
+    impact2.metric(
+        "Missed Fraud",
+        f"{fn:,}"
+    )
+
+    impact3.metric(
+        "False Alerts",
+        f"{fp:,}"
+    )
+
+    impact4.metric(
+        "Correct Safe",
+        f"{tn:,}"
+    )
+
+    st.subheader("📊 Model Operational Insights")
+
+    false_positive_rate = (
+        fp / max(fp + tn, 1)
+    ) * 100
+
+    fraud_detection_rate = recall * 100
+    precision_percentage = precision * 100
+
+    insight1, insight2, insight3 = st.columns(3)
+
+    insight1.metric(
+        "Fraud Detection Rate",
+        f"{fraud_detection_rate:.2f}%"
+    )
+
+    insight2.metric(
+        "False Positive Rate",
+        f"{false_positive_rate:.2f}%"
+    )
+
+    insight3.metric(
+        "Precision",
+        f"{precision_percentage:.2f}%"
+    )
+
+    st.write("### Business Interpretation")
+
+    st.write(
+        f"- The model correctly identified **{tp:,}** "
+        "fraudulent transactions."
+    )
+
+    st.write(
+        f"- The model missed **{fn:,}** actual fraud cases."
+    )
+
+    st.write(
+        f"- **{fp:,}** genuine transactions were incorrectly "
+        "flagged as fraud."
+    )
+
+    st.write(
+        f"- **{tn:,}** genuine transactions were correctly "
+        "identified as safe."
+    )
+
+    st.info(
+        "Business impact indicators are calculated from the "
+        "time-based PaySim test dataset. These are model "
+        "evaluation estimates, not actual financial losses."
+    )
+
+    # ==========================================================
+    # EXISTING FEATURE: TRANSACTION EXPLORER
+    # ==========================================================
+
+    st.markdown("---")
     st.header("🔍 Transaction Explorer (Local SHAP Explanation)")
 
     mode = st.radio(
         "Select how to choose a transaction:",
-        ["By position in test set", "Random fraud sample", "Random non-fraud sample"],
+        [
+            "By position in test set",
+            "Random fraud sample",
+            "Random non-fraud sample"
+        ],
         index=0,
         horizontal=True,
-        key="tx_mode",
+        key="tx_mode"
     )
 
-    # Choose index based on mode
+    # Select transaction based on the chosen mode.
     if mode == "By position in test set":
+
         row_pos = st.slider(
             "Select a row index (position) in the test set",
             min_value=0,
             max_value=len(test_df) - 1,
             value=0,
-            key="tx_row_pos",
+            key="tx_row_pos"
         )
+
         x_row_full = test_df.iloc[row_pos]
         source_info = f"Test set position {row_pos}"
+
     else:
+
         if mode == "Random fraud sample":
-            fraud_indices = test_df[test_df["isFraud"] == 1].index
+
+            fraud_indices = test_df[
+                test_df["isFraud"] == 1
+            ].index
+
             if len(fraud_indices) == 0:
                 st.error("No fraud samples in test set.")
                 return
+
             chosen_idx = int(np.random.choice(fraud_indices))
-            source_info = f"Random fraud sample (index={chosen_idx})"
-        else:  # Random non-fraud
-            legit_indices = test_df[test_df["isFraud"] == 0].index
+
+            source_info = (
+                f"Random fraud sample (index={chosen_idx})"
+            )
+
+        else:
+
+            legit_indices = test_df[
+                test_df["isFraud"] == 0
+            ].index
+
             if len(legit_indices) == 0:
                 st.error("No non-fraud samples in test set.")
                 return
+
             chosen_idx = int(np.random.choice(legit_indices))
-            source_info = f"Random non-fraud sample (index={chosen_idx})"
+
+            source_info = (
+                f"Random non-fraud sample (index={chosen_idx})"
+            )
 
         x_row_full = test_df.loc[chosen_idx]
-        # For display, also get positional index within test_df
         row_pos = test_df.index.get_loc(chosen_idx)
 
     true_label = int(x_row_full["isFraud"])
 
-    # Separate features from target
-    X_row = x_row_full.drop(labels=["isFraud"]).to_frame().T
+    X_row = x_row_full.drop(
+        labels=["isFraud"]
+    ).to_frame().T
+
     X_row = X_row.astype(float)
 
-    # Predict
+    # Predict selected transaction.
     proba = model.predict_proba(X_row)[0, 1]
     pred_label = int(proba >= threshold)
 
-    # Classify transaction risk based on fraud probability
+    # Classify transaction risk.
     if proba < 0.30:
         risk_level = "Low"
+
     elif proba < 0.60:
         risk_level = "Medium"
+
     elif proba < 0.80:
         risk_level = "High"
+
     else:
         risk_level = "Critical"
 
     st.subheader("🧠 Model Prediction for Selected Transaction")
+
     st.write(f"**Source:** {source_info}")
     st.write(f"**Row position in test set:** {row_pos}")
     st.write(f"**True label (`isFraud`):** `{true_label}`")
-    st.write(f"**Predicted label (threshold {threshold:.2f}):** `{pred_label}`")
-    st.write(f"**Predicted fraud probability:** `{proba:.6f}`")
-    
-    
-    # Display transaction risk with color-coded indicator
+    st.write(
+        f"**Predicted label (threshold {threshold:.2f}):** "
+        f"`{pred_label}`"
+    )
+    st.write(
+        f"**Predicted fraud probability:** `{proba:.6f}`"
+    )
+
+    # Color-coded transaction risk.
     risk_colors = {
         "Low": "#16A34A",
         "Medium": "#EAB308",
@@ -508,45 +850,60 @@ def main():
         </div>
         """,
         unsafe_allow_html=True
-    )  
-    
-    # Display final fraud detection decision
+    )
 
+    # Display fraud detection decision.
     if pred_label == 1:
+
         st.error(
             f"🚨 FRAUD ALERT: Suspicious transaction detected! "
             f"Fraud probability: {proba:.2%}"
         )
+
     else:
+
         st.success(
             f"✅ TRANSACTION SAFE: No fraud detected. "
             f"Fraud probability: {proba:.2%}"
         )
 
-    # AI-powered action recommendation
+    # AI-powered action recommendation.
     st.subheader("🤖 AI Recommended Action")
 
     if risk_level == "Low":
+
         action = "LOW RISK - ROUTINE PROCESSING"
         reason = "Very low model-estimated fraud probability."
 
         st.success(f"✅ {action}")
 
     elif risk_level == "Medium":
+
         action = "MONITOR TRANSACTION"
-        reason = "Transaction has some risk signals and should be monitored."
+        reason = (
+            "Transaction has some risk signals "
+            "and should be monitored."
+        )
 
         st.warning(f"👀 {action}")
 
     elif risk_level == "High":
+
         action = "MANUAL REVIEW REQUIRED"
-        reason = "Elevated fraud probability requires analyst verification."
+        reason = (
+            "Elevated fraud probability requires "
+            "analyst verification."
+        )
 
         st.warning(f"⚠️ {action}")
 
     else:
+
         action = "HOLD FOR INVESTIGATION"
-        reason = "Critical model-estimated risk. Immediate investigation is recommended."
+        reason = (
+            "Critical model-estimated risk. "
+            "Immediate investigation is recommended."
+        )
 
         st.error(f"🚨 {action}")
 
@@ -560,22 +917,26 @@ def main():
     with st.expander("Show raw feature values for this transaction"):
         st.dataframe(X_row.T, use_container_width=True)
 
-    
-    with st.expander("Show raw feature values for this transaction"):
-        st.dataframe(X_row.T, use_container_width=True)
+    # ================== Local SHAP Explanation ==================
 
-    # Compute SHAP for this row
     shap_values = explainer.shap_values(X_row)[0]
 
     shap_table = pd.DataFrame({
         "feature": X_row.columns,
         "value": X_row.iloc[0].values,
         "shap_value": shap_values,
-        "abs_shap": np.abs(shap_values),
-    }).sort_values("abs_shap", ascending=False)
+        "abs_shap": np.abs(shap_values)
+    }).sort_values(
+        "abs_shap",
+        ascending=False
+    )
 
     st.subheader("📊 Feature Contributions (sorted by |SHAP|)")
-    st.dataframe(shap_table, use_container_width=True)
+
+    st.dataframe(
+        shap_table,
+        use_container_width=True
+    )
 
     st.bar_chart(
         data=shap_table.set_index("feature")["shap_value"]
@@ -589,112 +950,167 @@ def main():
         """
     )
 
-    st.markdown("---")
+    # ================== What-if Simulator ==================
 
-    # ---------- What-if Simulator ----------
+    st.markdown("---")
     st.header("🧪 What-if Simulator")
 
     st.markdown(
         """
-        Use this panel to create a **synthetic transaction** by choosing type, amount, and time.
-        The model will predict fraud probability and explain which features drove that prediction.
+        Use this panel to create a **synthetic transaction**
+        by choosing type, amount and time.
+
+        The model will predict fraud probability and explain
+        which features drove that prediction.
         """
     )
 
     col1, col2, col3, col4 = st.columns(4)
 
-    # Use actual data stats for sliders
     min_amount = float(features_df["amount"].min())
-    max_amount = float(features_df["amount"].quantile(0.99))  # avoid extreme 99.9+ outliers
-    default_amount = float(features_df["amount"].median())
+
+    max_amount = float(
+        features_df["amount"].quantile(0.99)
+    )
+
+    default_amount = float(
+        features_df["amount"].median()
+    )
 
     with col1:
+
         tx_type = st.selectbox(
             "Transaction type",
-            options=["PAYMENT", "CASH_OUT", "CASH_IN", "TRANSFER", "DEBIT"],
-            index=0,
+            options=[
+                "PAYMENT",
+                "CASH_OUT",
+                "CASH_IN",
+                "TRANSFER",
+                "DEBIT"
+            ],
+            index=0
         )
 
     with col2:
+
         amount = st.slider(
             "Amount",
             min_value=float(round(min_amount, 2)),
             max_value=float(round(max_amount, 2)),
             value=float(round(default_amount, 2)),
-            step=100.0,
+            step=100.0
         )
 
     with col3:
+
         hour = st.slider(
             "Hour of day",
             min_value=0,
             max_value=23,
-            value=12,
+            value=12
         )
 
     with col4:
+
         day = st.slider(
             "Day index (0–30)",
             min_value=0,
             max_value=30,
-            value=15,
+            value=15
         )
 
-    # Build a synthetic feature row consistent with training features
-    # Columns: step, amount, hour, day, type_*, log_amount
-    synthetic = {col: 0.0 for col in feature_cols}
+    # Build synthetic transaction features.
+    synthetic = {
+        col: 0.0
+        for col in feature_cols
+    }
 
-    # step from day/hour (approx)
     synthetic["step"] = float(day * 24 + hour)
     synthetic["amount"] = float(amount)
     synthetic["hour"] = float(hour)
     synthetic["day"] = float(day)
     synthetic["log_amount"] = float(np.log1p(amount))
 
-    # One-hot type columns
-    type_cols = ["type_CASH_IN", "type_CASH_OUT", "type_DEBIT", "type_PAYMENT", "type_TRANSFER"]
-    for c in type_cols:
-        synthetic[c] = 0.0
+    type_cols = [
+        "type_CASH_IN",
+        "type_CASH_OUT",
+        "type_DEBIT",
+        "type_PAYMENT",
+        "type_TRANSFER"
+    ]
+
+    for col in type_cols:
+        synthetic[col] = 0.0
 
     if tx_type == "PAYMENT":
         synthetic["type_PAYMENT"] = 1.0
+
     elif tx_type == "CASH_OUT":
         synthetic["type_CASH_OUT"] = 1.0
+
     elif tx_type == "CASH_IN":
         synthetic["type_CASH_IN"] = 1.0
+
     elif tx_type == "TRANSFER":
         synthetic["type_TRANSFER"] = 1.0
+
     elif tx_type == "DEBIT":
         synthetic["type_DEBIT"] = 1.0
 
-    # Create DataFrame in correct column order
-    X_whatif = pd.DataFrame([synthetic])[feature_cols].astype(float)
+    X_whatif = pd.DataFrame(
+        [synthetic]
+    )[feature_cols].astype(float)
 
     st.subheader("🔮 What-if Prediction")
 
-    proba_whatif = model.predict_proba(X_whatif)[0, 1]
-    pred_label_whatif = int(proba_whatif >= threshold)
+    proba_whatif = model.predict_proba(
+        X_whatif
+    )[0, 1]
+
+    pred_label_whatif = int(
+        proba_whatif >= threshold
+    )
+
     st.write(f"**Chosen type:** `{tx_type}`")
     st.write(f"**Chosen amount:** `{amount:.2f}`")
-    st.write(f"**Chosen hour/day:** `{hour}:00`, day `{day}`")
-    st.write(f"**Predicted fraud label ({threshold:.2f} threshold):** `{pred_label_whatif}`")
-    st.write(f"**Predicted fraud probability:** `{proba_whatif:.6f}`")
+    st.write(
+        f"**Chosen hour/day:** `{hour}:00`, day `{day}`"
+    )
+    st.write(
+        f"**Predicted fraud label "
+        f"({threshold:.2f} threshold):** "
+        f"`{pred_label_whatif}`"
+    )
+    st.write(
+        f"**Predicted fraud probability:** "
+        f"`{proba_whatif:.6f}`"
+    )
 
     with st.expander("Show synthetic feature vector"):
-        st.dataframe(X_whatif.T, use_container_width=True)
+        st.dataframe(
+            X_whatif.T,
+            use_container_width=True
+        )
 
-    # Compute SHAP for what-if row
+    # SHAP explanation for synthetic transaction.
     shap_whatif = explainer.shap_values(X_whatif)[0]
 
     shap_table_whatif = pd.DataFrame({
         "feature": X_whatif.columns,
         "value": X_whatif.iloc[0].values,
         "shap_value": shap_whatif,
-        "abs_shap": np.abs(shap_whatif),
-    }).sort_values("abs_shap", ascending=False)
+        "abs_shap": np.abs(shap_whatif)
+    }).sort_values(
+        "abs_shap",
+        ascending=False
+    )
 
     st.subheader("📈 What-if Feature Contributions")
-    st.dataframe(shap_table_whatif, use_container_width=True)
+
+    st.dataframe(
+        shap_table_whatif,
+        use_container_width=True
+    )
 
     st.bar_chart(
         data=shap_table_whatif.set_index("feature")["shap_value"]
@@ -703,9 +1119,9 @@ def main():
     st.markdown(
         """
         Try changing:
-        - **PAYMENT → TRANSFER/CASH_OUT** to see risk spike.
-        - **Amount** from a few hundred to tens of thousands.
-        - **Hour** (e.g. business hours vs night).
+        - **PAYMENT → TRANSFER/CASH_OUT** to compare risk.
+        - **Amount** from a few hundred to larger values.
+        - **Hour** to compare different transaction times.
         """
     )
 
