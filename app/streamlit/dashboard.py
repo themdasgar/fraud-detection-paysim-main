@@ -463,7 +463,7 @@ def main():
 
     # Predict
     proba = model.predict_proba(X_row)[0, 1]
-    pred_label = int(proba >= 0.5)
+    pred_label = int(proba >= threshold)
 
     st.subheader("🧠 Model Prediction for Selected Transaction")
     st.write(f"**Source:** {source_info}")
