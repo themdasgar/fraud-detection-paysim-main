@@ -464,6 +464,16 @@ def main():
     # Predict
     proba = model.predict_proba(X_row)[0, 1]
     pred_label = int(proba >= threshold)
+    
+    # Classify transaction risk based on fraud probability
+    if proba < 0.30:
+        risk_level = "Low"
+    elif proba < 0.60:
+        risk_level = "Medium"
+    elif proba < 0.80:
+        risk_level = "High"
+    else:
+        risk_level = "Critical"
 
     st.subheader("🧠 Model Prediction for Selected Transaction")
     st.write(f"**Source:** {source_info}")
