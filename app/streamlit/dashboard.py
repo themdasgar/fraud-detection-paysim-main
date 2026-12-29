@@ -481,7 +481,35 @@ def main():
     st.write(f"**True label (`isFraud`):** `{true_label}`")
     st.write(f"**Predicted label (threshold {threshold:.2f}):** `{pred_label}`")
     st.write(f"**Predicted fraud probability:** `{proba:.6f}`")
-    st.write(f"**Transaction Risk Level:** `{risk_level}`")
+    
+    
+    # Display transaction risk with color-coded indicator
+    risk_colors = {
+        "Low": "#16A34A",
+        "Medium": "#EAB308",
+        "High": "#F97316",
+        "Critical": "#DC2626"
+    }
+
+    risk_color = risk_colors[risk_level]
+
+    st.markdown(
+        f"""
+        <div style="
+            background-color: {risk_color}20;
+            border-left: 6px solid {risk_color};
+            padding: 15px;
+            border-radius: 8px;
+            margin: 12px 0;
+        ">
+            <h4 style="margin: 0; color: {risk_color};">
+                Transaction Risk Level: {risk_level}
+            </h4>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
 
     with st.expander("Show raw feature values for this transaction"):
         st.dataframe(X_row.T, use_container_width=True)
