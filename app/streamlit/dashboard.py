@@ -461,27 +461,6 @@ def main():
     X_row = x_row_full.drop(labels=["isFraud"]).to_frame().T
     X_row = X_row.astype(float)
 
-    # Predict
-    proba = model.predict_proba(X_row)[0, 1]
-    pred_label = int(proba >= threshold)
-    
-    # Classify transaction risk based on fraud probability
-    if proba < 0.30:
-        risk_level = "Low"
-    elif proba < 0.60:
-        risk_level = "Medium"
-    elif proba < 0.80:
-        st.write(f"**Transaction Risk Level:** `{risk_level}`")
-        risk_level = "High"
-    else:
-        risk_level = "Critical"
-
-    st.subheader("🧠 Model Prediction for Selected Transaction")
-    st.write(f"**Source:** {source_info}")
-    st.write(f"**Row position in test set:** {row_pos}")
-    st.write(f"**True label (`isFraud`):** `{true_label}`")
-    st.write(f"**Predicted label (threshold {threshold:.2f}):** `{pred_label}`")
-    st.write(f"**Predicted fraud probability:** `{proba:.6f}`")
 
     with st.expander("Show raw feature values for this transaction"):
         st.dataframe(X_row.T, use_container_width=True)
