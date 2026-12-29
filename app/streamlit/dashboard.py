@@ -588,7 +588,7 @@ def main():
     st.write(f"**Chosen type:** `{tx_type}`")
     st.write(f"**Chosen amount:** `{amount:.2f}`")
     st.write(f"**Chosen hour/day:** `{hour}:00`, day `{day}`")
-    st.write(f"**Predicted fraud label (0.5 threshold):** `{pred_label_whatif}`")
+    st.write(f"**Predicted fraud label ({threshold:.2f} threshold):** `{pred_label_whatif}`")
     st.write(f"**Predicted fraud probability:** `{proba_whatif:.6f}`")
 
     with st.expander("Show synthetic feature vector"):
