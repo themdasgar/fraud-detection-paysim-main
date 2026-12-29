@@ -584,8 +584,7 @@ def main():
     st.subheader("🔮 What-if Prediction")
 
     proba_whatif = model.predict_proba(X_whatif)[0, 1]
-    pred_label_whatif = int(proba_whatif >= 0.5)
-
+    pred_label_whatif = int(proba_whatif >= threshold)
     st.write(f"**Chosen type:** `{tx_type}`")
     st.write(f"**Chosen amount:** `{amount:.2f}`")
     st.write(f"**Chosen hour/day:** `{hour}:00`, day `{day}`")
