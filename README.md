@@ -184,3 +184,7 @@ streamlit run app/streamlit/dashboard.py
 FinSentry AI – Financial Fraud Intelligence Dashboard
 
 Machine Learning | Data Science | Explainable AI
+
+## Author
+
+Md Asgar Ansari · [GitHub](https://github.com/themdasgar)
