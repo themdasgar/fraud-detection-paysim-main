@@ -5,7 +5,7 @@ Streamlit dashboard for FinSentry AI - PaySim Fraud Detection.
 Run from project root (with venv active):
     streamlit run app/streamlit/dashboard.py
 """
-
+import streamlit.components.v1 as components
 from pathlib import Path
 import sys
 
