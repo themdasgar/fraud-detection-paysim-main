@@ -97,6 +97,82 @@ def main():
         ["White", "Black", "Gray", "Light Pink"],
         index=0
     )
+    
+    
+    # ================== Live Dashboard Date & Time ==================
+
+    clock_bg = {
+        "White": "#F8FAFC",
+        "Black": "#262626",
+        "Gray": "#E5E7EB",
+        "Light Pink": "#FFF0F5"
+    }
+
+    clock_text = "#FFFFFF" if theme == "Black" else "#1F2937"
+
+    components.html(
+        f"""
+        <div style="
+            background: {clock_bg[theme]};
+            color: {clock_text};
+            padding: 14px;
+            border-radius: 12px;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        ">
+            <div style="font-size:12px;font-weight:bold;">
+                📅 DASHBOARD DATE & TIME
+            </div>
+
+            <div id="live-time" style="
+                font-size:25px;
+                font-weight:bold;
+                margin-top:10px;
+            "></div>
+
+            <div id="live-day" style="margin-top:5px;"></div>
+
+            <div id="live-date" style="
+                font-size:13px;
+                margin-top:5px;
+            "></div>
+        </div>
+
+        <script>
+        function updateClock() {
+            const now = new Date();
+
+            document.getElementById("live-time").textContent =
+                new Intl.DateTimeFormat("en-IN", {
+                    timeZone: "Asia/Kolkata",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit",
+                    hour12: true
+                }).format(now);
+
+            document.getElementById("live-day").textContent =
+                new Intl.DateTimeFormat("en-IN", {
+                    timeZone: "Asia/Kolkata",
+                    weekday: "long"
+                }).format(now);
+
+            document.getElementById("live-date").textContent =
+                new Intl.DateTimeFormat("en-IN", {
+                    timeZone: "Asia/Kolkata",
+                    day: "2-digit",
+                    month: "long",
+                    year: "numeric"
+                }).format(now);
+        }
+
+        updateClock();
+        setInterval(updateClock, 1000);
+        </script>
+        """,
+        height=145
+    )
+
 
     themes = {
         "White": {
