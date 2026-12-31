@@ -1,49 +1,64 @@
-# 🛡️ fraud-detection-paysim-main AI – Financial Fraud Intelligence Dashboard
+# 🛡️ FinSentry AI – Financial Fraud Intelligence Dashboard
 
-An end-to-end machine learning-powered financial fraud detection platform built using Python, XGBoost, Streamlit, and SHAP explainability.
+**Repository:** `fraud-detection-paysim-main`
 
-FinSentry AI analyzes approximately 6.3 million simulated mobile-money transactions to identify suspicious activities, estimate fraud risk, and provide explainable insights for financial risk monitoring.
+FinSentry AI is a machine learning-based financial fraud detection project developed using the PaySim mobile-money transaction dataset.
+
+It uses XGBoost, SHAP explainability, and Streamlit to identify suspicious transactions, analyze fraud patterns, and support financial risk investigation.
+
+FinSentry AI analyzes **6.3 million+ simulated mobile-money transactions** to identify suspicious activities, estimate fraud risk, and provide explainable insights through an interactive financial intelligence dashboard.
 
 ## 🚀 Project Overview
 
 Financial fraud detection is challenging because fraudulent transactions represent only a very small percentage of total transactions.
 
-FinSentry AI addresses this challenge using machine learning techniques and an interactive dashboard to detect potential fraud, explore suspicious transactions, and understand model predictions.
+FinSentry AI addresses this challenge using machine learning techniques, time-based evaluation, and explainable AI to detect potential fraud, investigate suspicious transactions, and understand model predictions.
 
 ## ✨ Key Features
 
-### AI Fraud Detection
+### 🤖 AI Fraud Detection
 - XGBoost-based fraud prediction.
 - Random Forest baseline model.
 - Imbalanced dataset handling.
 - Time-based model evaluation.
+- Interactive fraud detection threshold tuning.
 
-### Fraud Intelligence Dashboard
-- Fraud Alert Monitoring.
-- Investigation Queue for suspicious transactions.
+### 📊 Fraud Intelligence Dashboard
+- Financial Fraud Overview with interactive KPI cards.
+- Fraud Alert Monitoring Center.
+- Analyst Investigation Queue.
 - Business Impact Analysis.
 - Transaction Explorer.
 - Interactive What-if Simulator.
-- Custom dashboard themes: White, Black, Gray, and Light Pink.
+- Fraud Analytics by transaction type.
+- Downloadable transaction and investigation reports.
+- Live Date, Day and Time display.
 
-### Explainable AI
+### 🎨 Dashboard Customization
+- White theme.
+- Black theme.
+- Gray theme.
+- Light Pink theme.
+
+### 🧠 Explainable AI – SHAP
 - Global SHAP feature importance.
 - Individual transaction explanations.
 - Feature-level fraud prediction insights.
+- What-if prediction explanations.
 
 ## 📊 Dataset
 
-- Dataset: PaySim Mobile Money Dataset.
-- Total transactions: 6,362,620.
-- Fraud rate: Approximately 0.13%.
-- Evaluation: Last 7 days held out for testing.
-- Target: Identify fraudulent transactions.
+- **Dataset:** PaySim Mobile Money Dataset.
+- **Total Transactions:** 6,362,620.
+- **Fraud Rate:** Approximately 0.13%.
+- **Evaluation Strategy:** Last seven days held out for testing.
+- **Target Variable:** `isFraud`.
 
-The dataset is synthetic and represents simulated mobile-money transactions.
+The PaySim dataset is synthetic and represents simulated mobile-money transactions.
 
 ## 📈 Model Performance
 
-XGBoost evaluation results:
+XGBoost evaluation results at the default classification threshold of 0.50:
 
 | Metric | Score |
 |---|---:|
@@ -54,31 +69,49 @@ XGBoost evaluation results:
 | ROC-AUC | 0.91 |
 | PR-AUC | 0.33 |
 
-Recall is particularly important because the model should identify as many fraudulent transactions as possible. Precision remains an area for improvement.
+**Model Evaluation Insights:**
+
+- High recall helps identify a large proportion of fraudulent transactions.
+- Low precision indicates that some legitimate transactions are incorrectly flagged.
+- ROC-AUC and PR-AUC measure ranking performance using prediction probabilities.
+- Classification metrics can change when the dashboard's fraud detection threshold is adjusted.
 
 ## 🧠 Explainable AI – SHAP
 
-SHAP is used to understand how individual features influence fraud predictions.
+SHAP (SHapley Additive exPlanations) helps explain how individual features influence model predictions.
 
 Key insights:
+
 - Transaction type is an important predictive feature.
-- Transaction amount influences fraud probability.
+- Transaction amount contributes to fraud prediction.
 - Global feature importance explains overall model behavior.
 - Local explanations help investigate individual transactions.
 
-Global SHAP results are available in:
+Global SHAP results are stored in:
 
 `models/shap_global_importance.csv`
 
-## 🖥️ Dashboard
+## 🖥️ Interactive Dashboard
 
-Run the dashboard using:
+Run the dashboard from the project root:
 
 ```bash
 streamlit run app/streamlit/dashboard.py
 ```
 
-The interactive dashboard includes fraud monitoring, transaction investigation, model insights, business impact analysis, and what-if prediction simulation.
+The dashboard provides:
+
+1. Financial Fraud Overview.
+2. Global SHAP Feature Importance.
+3. Machine Learning Model Performance.
+4. Fraud Analytics Dashboard.
+5. Fraud Alert Monitoring.
+6. Analyst Investigation Queue.
+7. Business Impact Analysis.
+8. Transaction Explorer.
+9. What-if Simulator.
+10. Downloadable CSV Reports.
+11. Custom Themes and Live Date & Time.
 
 ## 🛠️ Technologies Used
 
@@ -89,8 +122,7 @@ The interactive dashboard includes fraud monitoring, transaction investigation, 
 - XGBoost
 - SHAP
 - Streamlit
-- Matplotlib
-- Plotly
+- PyArrow
 
 ## 📁 Project Structure
 
@@ -106,16 +138,17 @@ FinSentry-AI/
 │   └── processed/
 │
 ├── models/
+│   ├── xgboost_gpu_model.json
 │   └── shap_global_importance.csv
 │
 ├── src/
+│   ├── config.py
 │   ├── data/
 │   ├── features/
 │   ├── models/
 │   ├── explain/
 │   └── utils/
 │
-├── config.py
 ├── requirements.txt
 ├── README.md
 └── LICENSE
@@ -135,13 +168,13 @@ git clone https://github.com/themdasgar/fraud-detection-paysim-main.git
 cd fraud-detection-paysim-main
 ```
 
-### 3. Create virtual environment
+### 3. Create a virtual environment
 
 ```bash
 python -m venv .venv
 ```
 
-### 4. Activate environment (Windows)
+### 4. Activate the environment (Windows)
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
@@ -153,7 +186,11 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### 6. Run the dashboard
+### 6. Prepare project artifacts
+
+Ensure the processed PaySim feature dataset, trained XGBoost model, and global SHAP importance file are available at their expected paths before launching the dashboard.
+
+### 7. Run the dashboard
 
 ```bash
 streamlit run app/streamlit/dashboard.py
@@ -165,7 +202,7 @@ streamlit run app/streamlit/dashboard.py
 - The dataset has a highly imbalanced fraud distribution.
 - False-positive predictions can occur.
 - Temporal features may learn simulator-specific patterns.
-- No advanced per-account transaction history features are currently included.
+- Advanced per-account transaction history features are not currently included.
 - Real-world deployment would require further validation.
 
 ## 🔮 Future Improvements
@@ -181,10 +218,8 @@ streamlit run app/streamlit/dashboard.py
 
 **Md Asgar Ansari**
 
+GitHub: https://github.com/themdasgar
+
 FinSentry AI – Financial Fraud Intelligence Dashboard
 
-Machine Learning | Data Science | Explainable AI
-
-## Author
-
-Md Asgar Ansari · [GitHub](https://github.com/themdasgar)
+*Machine Learning | Data Science | Explainable AI*
