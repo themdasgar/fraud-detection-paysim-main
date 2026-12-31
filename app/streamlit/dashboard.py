@@ -327,10 +327,11 @@ def main():
         "XGBoost model on the time-based test dataset."
     )
 
+    
     # ================== Fraud Analytics (EDA) ==================
 
     st.markdown("---")
-    st.header("📈 Fraud Analytics & Exploratory Data Analysis")
+    st.header("📈 Fraud Analytics Dashboard")
 
     type_cols = [
         col for col in features_df.columns
@@ -341,48 +342,41 @@ def main():
         features_df["isFraud"] == 1
     ]
 
+    # Count all transactions and actual fraud cases by type.
     total_by_type = features_df[type_cols].sum()
     fraud_by_type = fraud_data[type_cols].sum()
 
-    fraud_rate_by_type = (
-        fraud_by_type / total_by_type.replace(0, np.nan)
-    ) * 100
+    # Calculate genuine transactions for each type.
+    safe_by_type = total_by_type - fraud_by_type
 
-    eda_left, eda_right = st.columns(2)
+    # Combine both categories into one comparison chart.
+    type_comparison = pd.DataFrame({
+        "Safe Transactions": safe_by_type,
+        "Fraud Transactions": fraud_by_type
+    })
 
-    with eda_left:
+    type_comparison.index = [
+        name.replace("type_", "")
+        for name in type_comparison.index
+    ]
 
-        st.subheader("Fraud Transactions by Type")
+    type_comparison = type_comparison.sort_values(
+        "Fraud Transactions",
+        ascending=False
+    )
 
-        fraud_chart = fraud_by_type.sort_values(
-            ascending=False
-        )
+    st.subheader("Safe vs Fraud Transactions by Type")
 
-        fraud_chart.index = [
-            name.replace("type_", "")
-            for name in fraud_chart.index
-        ]
-
-        st.bar_chart(fraud_chart)
-
-    with eda_right:
-
-        st.subheader("Fraud Rate by Transaction Type")
-
-        rate_chart = fraud_rate_by_type.sort_values(
-            ascending=False
-        )
-
-        rate_chart.index = [
-            name.replace("type_", "")
-            for name in rate_chart.index
-        ]
-
-        st.bar_chart(rate_chart)
+    st.bar_chart(
+        type_comparison,
+        use_container_width=True
+    )
 
     st.caption(
-        "Analysis based on actual PaySim transaction records."
+        "Comparison is based on actual transaction labels "
+        "from the complete PaySim dataset."
     )
+
 
     # ================== Download Transaction Reports ==================
 
