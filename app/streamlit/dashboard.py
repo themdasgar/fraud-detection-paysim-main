@@ -328,7 +328,7 @@ def main():
     )
 
     
-    # ================== Fraud Analytics (EDA) ==================
+   # ================== Fraud Analytics (EDA) ==================
 
     st.markdown("---")
     st.header("📈 Fraud Analytics Dashboard")
@@ -342,14 +342,14 @@ def main():
         features_df["isFraud"] == 1
     ]
 
-    # Count all transactions and actual fraud cases by type.
     total_by_type = features_df[type_cols].sum()
     fraud_by_type = fraud_data[type_cols].sum()
-
-    # Calculate genuine transactions for each type.
     safe_by_type = total_by_type - fraud_by_type
 
-    # Combine both categories into one comparison chart.
+    fraud_rate_by_type = (
+        fraud_by_type / total_by_type.replace(0, np.nan)
+    ) * 100
+
     type_comparison = pd.DataFrame({
         "Safe Transactions": safe_by_type,
         "Fraud Transactions": fraud_by_type
@@ -365,19 +365,27 @@ def main():
         ascending=False
     )
 
-    st.subheader("Safe vs Fraud Transactions by Type")
+    rate_chart = fraud_rate_by_type.copy()
+    rate_chart.index = [
+        name.replace("type_", "")
+        for name in rate_chart.index
+    ]
+    rate_chart = rate_chart.sort_values(ascending=False)
 
-    st.bar_chart(
-        type_comparison,
-        use_container_width=True
-    )
+    eda_left, eda_right = st.columns(2)
+
+    with eda_left:
+        st.subheader("Safe vs Fraud Transaction Count")
+        st.bar_chart(type_comparison)
+
+    with eda_right:
+        st.subheader("Fraud Rate by Transaction Type (%)")
+        st.bar_chart(rate_chart)
 
     st.caption(
-        "Comparison is based on actual transaction labels "
-        "from the complete PaySim dataset."
+        "Transaction counts and fraud rates are calculated from "
+        "actual labels in the complete PaySim dataset."
     )
-
-
     # ================== Download Transaction Reports ==================
 
     st.markdown("---")
