@@ -304,7 +304,8 @@ def main():
     roc_auc = roc_auc_score(y_test, y_proba)
     pr_auc = average_precision_score(y_test, y_proba)
 
-    m1, m2, m3, m4, m5 = st.columns(5)
+    m1, m2, m3, m4, m5, m6 = st.columns(6)
+    m6.metric("PR-AUC", f"{pr_auc:.4f}")
 
     m1.metric("Accuracy", f"{accuracy * 100:.2f}%")
     m2.metric("Precision", f"{precision * 100:.2f}%")
