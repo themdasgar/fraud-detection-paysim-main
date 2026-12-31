@@ -302,6 +302,7 @@ def main():
         y_test, y_pred, zero_division=0
     )
     roc_auc = roc_auc_score(y_test, y_proba)
+    pr_auc = average_precision_score(y_test, y_proba)
 
     m1, m2, m3, m4, m5 = st.columns(5)
 
